@@ -5,6 +5,9 @@ import CardGrid from './components/CardGrid'
 
 function App() {
   const [cards, setCards] = useState([]);
+  const [clickedCards, setClickedCards] = useState([]);
+  const [score, setScore] = useState(0);
+  const [bestScore, setBestScore] = useState(0);
 
   useEffect(() => {
     async function fetchPokemon() {
@@ -29,10 +32,30 @@ function App() {
     fetchPokemon();
   }, []);
 
+  function shuffleCards(array){
+    return [...array].sort(() => Math.random() - 0.5);
+  }
+
+  function handleCardClick(id){
+    if(clickedCards.includes(id)){
+      setScore(0);
+      setClickedCards([]);
+    } else {
+      const newScore = score + 1;
+      setScore(newScore);
+      setClickedCards([...clickedCards, id]);
+      if(newScore > bestScore){
+        setBestScore(newScore);
+      }
+    }
+    setCards(shuffleCards(cards));
+  }
   return (
     <div>
       <h1>Memory Card Game</h1>
-      <CardGrid cards={cards}/>
+      <p>Score: {score}</p>
+      <p>Best Score: {bestScore}</p>
+      <CardGrid cards={cards} onCardClick={handleCardClick}/>
     </div>
   )
   };
